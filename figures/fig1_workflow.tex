@@ -1,0 +1,34 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{sansmath}\sansmath
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\definecolor{c1}{HTML}{F2F2F2}\definecolor{c2}{HTML}{E3EEF8}\definecolor{c4}{HTML}{FBE9DD}\definecolor{c5}{HTML}{E4F2E7}
+\newcommand{\ttl}[1]{{\bfseries\normalsize #1}\\[1pt]}
+\tikzset{stepbox/.style={draw=black!65,rounded corners=2pt,align=center,text width=5.9cm,inner sep=4pt,font=\footnotesize},
+ side/.style={draw=black!65,rounded corners=2pt,align=flush left,inner sep=5pt,font=\footnotesize},
+ arr/.style={-{Stealth[length=2.2mm]},black!75,line width=0.6pt}}
+\begin{document}
+\begin{tikzpicture}[node distance=5mm]
+\node[stepbox,fill=c1] (b1) {\ttl{1. Input data}Rainfall $P(t)$ and observed discharge $Q_{\mathrm{obs}}(t)$\\Five storm events (1988--2005), 5-min data};
+\node[stepbox,fill=c2,below=of b1] (b2) {\ttl{2. HEC-HMS simulation}SCS Curve Number loss,\\SCS unit hydrograph\\Impervious fraction per event $\;\rightarrow\;$ $Q_{\mathrm{HMS}}(t)$};
+\node[stepbox,fill=c1,below=of b2] (b3) {\ttl{3. Residual computation}$r(t) \;=\; Q_{\mathrm{obs}}(t) \;-\; Q_{\mathrm{HMS}}(t)$};
+\node[stepbox,fill=c4,below=of b3] (b4) {\ttl{4. ANFIS residual learning}Inputs: $P$, $Q_{\mathrm{HMS}}$ and $Q$ at $t$ and\\$t-1$ $\;\rightarrow\;$ target $r(t+1)$\\Subtractive clustering ($r_a=0.8$),\\hybrid learning, 50 epochs};
+\node[stepbox,fill=c5,below=of b4] (b5) {\ttl{5. Hybrid prediction}$\hat{Q}_{\mathrm{hyb}}(t+1) = Q_{\mathrm{HMS}}(t+1) + \hat{r}(t+1)$};
+\node[side,fill=c1,text width=4.0cm,anchor=west] (b6) at ($(b3.east)+(8mm,0.9cm)$) {{\bfseries\normalsize 6. Event-based evaluation}\\[3pt]
+\textbf{Splits:} fixed hold-out event (01 June 2005) and leave-one-event-out cross-validation\\[3pt]
+\textbf{Benchmarks:} HEC-HMS, persistence, linear ARX, standalone ANFIS\\[3pt]
+\textbf{Scaling:} by the simulated HEC-HMS peak of each event\\[3pt]
+\textbf{Metrics (m$^3$/s):} NSE, KGE, RMSE, MAE, PBIAS, peak magnitude, peak timing and volume errors};
+\node[side,fill=white,text width=3.7cm,anchor=north east] (lag) at ($(b4.north west)+(-8mm,0)$) {\textbf{Lagged discharge inputs}\\$Q(t)$ and $Q(t-1)$ are taken as:\\[3pt]\textbf{Updating mode} -- observed values\\[3pt]\textbf{Simulation mode} -- the model's own previous predictions (recursive), or omitted (no discharge feedback)};
+\draw[arr] (b1)--(b2); \draw[arr] (b2)--(b3); \draw[arr] (b3)--(b4); \draw[arr] (b4)--(b5);
+\draw[arr] (b1.west) -- ++(-4mm,0) |- (b3.west);
+\draw[arr,dashed] (lag.east |- b4.west) -- (b4.west);
+\draw[arr,dashed] (b5.west) -- (lag.east |- b5.west);
+\draw[arr] (b5.east) -| (b6.south);
+\end{tikzpicture}
+\end{document}
